@@ -1,0 +1,8 @@
+{
+  "name": "sparse",
+  "version": "0.1.0",
+  "description": "sparse-skills: SparseCore's opinionated skill stack. Start with /sparse:mode.",
+  "author": { "name": "Fanaperana" },
+  "license": "MIT",
+  "keywords": ["skills", "workflow", "ui", "design-system", "tauri", "rust", "react", "testing", "formal-verification"]
+}
