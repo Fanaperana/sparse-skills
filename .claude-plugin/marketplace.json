@@ -1,6 +1,6 @@
 {
   "name": "sparse-skills",
-  "description": "SparseCore's skill stack: the workflow, UI style and checks we use to build apps with agents.",
+  "description": "My own Claude Code stack: skills, playbooks, agents, hooks and commands for building software with agents, grown project by project.",
   "owner": {
     "name": "Fanaperana"
   },
@@ -8,7 +8,7 @@
     {
       "name": "sparse",
       "source": "./plugins/sparse",
-      "description": "The SparseCore way to build apps with agents: one entry skill (mode) with playbooks, the exact SparseCore UI style, the Tauri + Rust + React stack, user-POV testing, formal verification, READMEs and shipping."
+      "description": "The sparse stack: an entry point (/sparse:mode) that routes any goal to a playbook and to the stack's skills for workflow, engineering, design, quality and shipping."
     }
   ]
 }

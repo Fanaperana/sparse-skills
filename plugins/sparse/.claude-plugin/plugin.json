@@ -1,8 +1,21 @@
 {
   "name": "sparse",
-  "version": "0.1.0",
-  "description": "sparse-skills: SparseCore's opinionated skill stack. Start with /sparse:mode.",
-  "author": { "name": "Fanaperana" },
+  "version": "0.2.0",
+  "description": "sparse-skills: a personal Claude Code stack of skills, playbooks and tools for building software with agents. Start with /sparse:mode.",
+  "author": {
+    "name": "Fanaperana"
+  },
   "license": "MIT",
-  "keywords": ["skills", "workflow", "ui", "design-system", "tauri", "rust", "react", "testing", "formal-verification"]
+  "keywords": [
+    "skills",
+    "stack",
+    "workflow",
+    "playbooks",
+    "agents",
+    "engineering",
+    "design-system",
+    "testing",
+    "formal-verification",
+    "shipping"
+  ]
 }

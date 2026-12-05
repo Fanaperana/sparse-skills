@@ -1,16 +1,12 @@
 # sparse-skills
 
-SparseCore's skill stack for [Claude Code](https://claude.com/claude-code). It covers the way we build
-apps with agents: one entry point, playbooks that run to the end in verified steps, and an exact UI style,
-so every new app looks like the last good one and is built the same way.
+My own stack for building software with [Claude Code](https://claude.com/claude-code): skills, playbooks
+and, over time, agents, hooks and commands. Together they encode how I work, from the first idea through
+design, engineering, testing and proof to shipping. It is in the spirit of Lauren Tan's pstack, but this
+stack is mine.
 
-It is a living stack: it grows each time a project teaches us something worth keeping.
-
-![The SparseCore look, built only from the files in this repository](plugins/sparse/skills/ui/assets/demo-light.png)
-
-This screenshot is not a mock-up. It is `skills/ui/references/example/App.tsx` running on the files in
-`skills/ui/references/code/` and nothing else. The dark version is
-[`demo-dark.png`](plugins/sparse/skills/ui/assets/demo-dark.png).
+It is never finished. Each project adds what it taught: a new skill, a sharper playbook, a rule that
+stops a mistake from happening twice.
 
 ## Install
 
@@ -21,82 +17,83 @@ In Claude Code:
 /plugin install sparse@sparse-skills
 ```
 
-Then start with `/sparse:mode` and a goal, for example `/sparse:mode build a local-first recipe manager`,
-or just say "use sparse mode".
+Then give `/sparse:mode` a goal, for example `/sparse:mode build a local-first recipe manager` or
+`/sparse:mode the import is slow, fix it`, or just say "use sparse mode". It picks the playbook and pulls
+in the other skills when they fit.
 
-To work on the skills themselves, clone the repository and add your local copy instead:
-`/plugin marketplace add ./sparse-skills`.
+## What is in the stack
 
-## Skills
+**Entry point**
 
-| Skill | Use it for |
+| Skill | What it does |
 | --- | --- |
-| `/sparse:mode` | **Start here.** Give it the goal. It picks a playbook (new app, feature wave, bug fix, polish, audit, ship), writes the goal line, the "done when" check and the risk tier, then runs to the end with a commit for each verified step and an honest report. |
-| `/sparse:ui` | The SparseCore look: dense and Notion-like, with warm neutrals, strong status colours, Inter + Space Mono, Lucide icons, light and dark. Ships the real tokens (`index.css`) and components: buttons, pills, data table, side preview, command palette, toasts, hover card, sidebar. Also a type-checked example screen, a style guide and a checklist. |
-| `/sparse:stack` | Tauri v2 + a Rust workspace core (one `change::apply` entry point with an audit log) + an optional MCP crate + React 19 / TypeScript / Tailwind 4, with pnpm. Layout, conventions and a `CLAUDE.md` template. |
-| `/sparse:ui-test` | Tests from the user's side: drives the real window through the [Tauri MCP server](https://github.com/hypothesi/mcp-server-tauri) with a numbered test plan, fixes bugs as they turn up, and records pass/fixed/fail/n-t for each check. Includes the plan and brief templates. |
-| `/sparse:formal` | A formal spec (`docs/SPEC.md`), Kani proofs of the pure rules, explicit-state model checking of locking and crash safety (plus TLA+), and property tests on the real code. |
-| `/sparse:readme` | A README that stays true: real screenshots, commands tested in a fresh clone, measured numbers, no personal data. |
-| `/sparse:ship` | The gate, a scan for secrets and personal data, commits by feature, a private-by-default GitHub repo, pushes with retries, release tags. |
+| `/sparse:mode` | Takes any goal and picks a playbook. Writes the goal line, the "done when" check and the risk tier, then runs to the end in verified steps, with a commit for each, and finishes with an honest report. |
+
+**Playbooks** (in `skills/mode/playbooks/`): new app · feature wave · bug fix · polish · audit · ship.
+
+**Skills**
+
+| Area | Skill | What it does |
+| --- | --- | --- |
+| Engineering | `/sparse:stack` | The default app architecture: Tauri v2 + a Rust workspace core (one `change::apply` entry point with an audit log) + optional MCP + React/TypeScript, pnpm. Layout, conventions, `CLAUDE.md` template. |
+| Design | `/sparse:ui` | The SparseCore look: dense and Notion-like, with warm neutrals, strong status colours, Inter + Space Mono, Lucide, light and dark. Ships real tokens and components, an example screen and a checklist. |
+| Quality | `/sparse:ui-test` | Tests from the user's side in the real window (Tauri MCP server or Playwright), with a numbered plan where each check is recorded as pass, fixed, fail or not testable (n-t). |
+| Quality | `/sparse:formal` | A formal spec, Kani proofs, model checking of concurrency and crash safety, TLA+, and property tests. |
+| Docs | `/sparse:readme` | A README that stays true: real screenshots, tested commands, measured numbers. |
+| Shipping | `/sparse:ship` | The gate, a scan for secrets and personal data, commits by feature, the repo, pushes, tags. |
 
 ## Principles
 
-1. Rust holds the logic and the UI stays thin. All state changes go through one entry point.
-2. Measure before you claim. Every number comes from a run.
-3. Test as the user, in the real window. Unit tests alone are not "done".
-4. Fix the cause, then the whole class of bug. A mistake that can come back becomes a test, a lint or a rule.
-5. Small units, typed boundaries, no `any`.
-6. Dense, stable UI: nothing jumps, wraps or overlaps.
-7. Private by default: local first, loopback AI, no personal data in code, logs, fixtures or screenshots.
-8. Finish the line: say what is left before starting the next thing.
+These apply to every skill in the stack.
+
+1. **One goal, one finish line.** Write "done when" first. Say what is left before starting the next thing.
+2. **Verify, then commit.** Every step is tested, looked at and gated, then committed.
+3. **Measure before you claim.** Every number comes from a run.
+4. **Test as the user.** The real window, the real data shape, every button and edge case.
+5. **Fix the cause, then the whole class of bug.** A mistake that can recur becomes a test, a lint or a rule in a skill.
+6. **Logic in the core, the surface stays thin.** One entry point for every change of state.
+7. **Taste up front.** Agree on one reference and one sample before building wide.
+8. **Private by default.** Local first, no personal data in code, logs, fixtures or screenshots.
 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json        marketplace "sparse-skills" → plugin "sparse"
-plugins/sparse/.claude-plugin/         plugin.json and icon
-plugins/sparse/skills/
-  mode/      SKILL.md + playbooks/{new-app,feature-wave,bug-fix,polish,audit,ship}.md
-  ui/        SKILL.md + references/{style,setup,checklist}.md, references/code/*, references/example/*, assets/*.png
-  stack/     SKILL.md
-  ui-test/   SKILL.md + references/{test-plan-template,tester-brief-template}.md
-  formal/    SKILL.md
-  readme/    SKILL.md
-  ship/      SKILL.md
+.claude-plugin/marketplace.json     the marketplace: one entry per plugin
+plugins/
+  sparse/                           the core stack (plugin "sparse")
+    .claude-plugin/plugin.json
+    skills/<name>/SKILL.md          one folder per skill, long material in references/, assets/
+    (agents/, hooks/, commands/     added when the stack needs them)
+CHANGELOG.md
 ```
 
-## How the UI skill is checked
-
-The code in `ui/references/code/` comes from a shipped Tauri app and was made app-neutral. A clean
-Vite + React 19 app built only from these files and `references/setup.md` passes `tsc --noEmit` (strict,
-`noUncheckedIndexedAccess`). It renders with no console errors other than a missing favicon.
-`demo-light.png` and `demo-dark.png` are its screenshots at 1280×640. Both manifests pass
-`claude plugin validate`.
+More plugins can sit next to `sparse/` when a group of skills is better installed on its own, for example
+one for a specific engine or field. Each is one more entry in `marketplace.json`.
 
 ## Growing it
 
-This stack is meant to grow. When a project teaches us something worth keeping:
+- **A skill**: `plugins/sparse/skills/<name>/SKILL.md` with a `name` and a `description` that says *when*
+  to use it. Keep `SKILL.md` short and put depth in `references/`. Add it to the tables above and, if
+  `mode` should route to it, to `mode/SKILL.md`.
+- **A playbook**: `mode/playbooks/<name>.md` and a row in the `mode` routing table.
+- **An agent, hook or command**: add the folder to the plugin (`agents/`, `hooks/`, `commands/`) and
+  describe it here.
+- **A lesson**: when a mistake can happen again, write it into the skill where it happened, as a rule with its reason.
+- **Before each commit**: run `claude plugin validate .` and `claude plugin validate plugins/sparse`, bump the
+  `version` in `plugin.json`, and add a line to `CHANGELOG.md`.
 
-- **A new skill**: add `plugins/sparse/skills/<name>/SKILL.md` with `name` and a `description` that says
-  *when* to use it. Put long material in `references/` and link to it from `SKILL.md`. Add the skill to
-  the table above and to the routing table in `mode/SKILL.md`.
-- **A new playbook**: add `mode/playbooks/<name>.md` and a row in the `mode` table.
-- **A UI change**: change `ui/references/code/` first, then the example. Rebuild the demo, take the two
-  screenshots again, and update `style.md` when a rule changes.
-- **A correction that can recur**: put it in the skill where the mistake happened, as a rule with its reason.
-- Run `claude plugin validate .` and `claude plugin validate plugins/sparse` before each commit. Bump the
-  `version` in `plugin.json` and add a line to `CHANGELOG.md`.
+### Next
 
-Ideas being considered: a `brief` skill (the one-page product definition), a `review` skill (a
-fresh-context review of a diff), `bench` (measured comparisons with a rival), a web (non-Tauri) variant of
-`stack`, and `ui` ports for other frameworks.
+Candidates that come from real work: `brief` (a one-page product definition with a done check), `review`
+(a fresh-context review of a diff), `bench` (measured comparisons with a rival), `climb` (a measured
+improvement loop), `web-stack` (the stack without Tauri), `local-ai` (model choice and evaluation for
+Ollama), `deploy`, and agents for parallel test passes and audits.
 
-## Limits
+## Notes
 
-- The `ui` skill targets React + Tailwind 4. Other frameworks need the tokens and classes ported by hand.
-- `ui-test` needs the Tauri MCP server and `tauri-plugin-mcp-bridge` for desktop apps (Playwright for web
-  apps). Native file dialogs cannot be driven.
-- `formal` needs Linux or WSL for Kani. Running the TLA+ models needs the TLA+ tools.
+- `/sparse:ui` was checked by building a clean app from its files alone. It type-checks, and the screenshot
+  is [`demo-light.png`](plugins/sparse/skills/ui/assets/demo-light.png).
+- `ui-test` needs the Tauri MCP server for desktop apps. `formal` needs Linux or WSL for Kani.
 
 ## License
 

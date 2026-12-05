@@ -1,12 +1,13 @@
 ---
 name: mode
-description: Entry point of sparse-skills, the SparseCore way of building software with agents. Tell it the goal ("build an app that…", "add…", "fix…", "polish…", "audit…", "ship…") and it picks the playbook, runs it to the end in verified steps, and calls the other sparse skills (ui, stack, ui-test, formal, readme, ship). Use at the start of any new app, feature wave, bug fix, polish pass, audit or release, or when the user says "sparse mode", "use sparse-skills", or "the way we built Dossier".
+description: Entry point of sparse-skills, a personal stack for building software with agents. Tell it the goal ("build an app that…", "add…", "fix…", "polish…", "audit…", "ship…") and it picks a playbook, runs it to the end in verified steps, and calls whichever skills of the stack fit each step (today ui, stack, ui-test, formal, readme, ship; more are added over time). Use at the start of any new app, feature wave, bug fix, polish pass, audit or release, or when the user says "sparse mode", "use sparse-skills", or "the way we built Dossier".
 ---
 
 # sparse mode
 
-One goal line, a playbook, verified steps, a commit per step, and an honest report. This is the
-workflow that built Dossier (Tauri + Rust core + React, encrypted, local AI, MCP) in waves.
+One goal line, a playbook, verified steps, a commit per step, and an honest report. The stack grows:
+before each step, check the skills in this plugin (`skills/*/SKILL.md`) and use the one that fits.
+The workflow was first proven on Dossier (Tauri + Rust core + React, encrypted, local AI, MCP).
 
 ## 1. Read the request, pick one playbook
 
