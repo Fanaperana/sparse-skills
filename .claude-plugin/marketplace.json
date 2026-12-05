@@ -1,6 +1,6 @@
 {
   "name": "sparse-skills",
-  "description": "My own Claude Code stack: skills, playbooks, agents, hooks and commands for building software with agents, grown project by project.",
+  "description": "The SparseCore stack for Claude Code: skills, playbooks, agents, hooks and commands for building software with agents, grown project by project.",
   "owner": {
     "name": "Fanaperana"
   },

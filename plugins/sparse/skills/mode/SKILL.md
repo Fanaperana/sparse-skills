@@ -1,6 +1,6 @@
 ---
 name: mode
-description: Entry point of sparse-skills, a personal stack for building software with agents. Tell it the goal ("build an app that…", "add…", "fix…", "polish…", "audit…", "ship…") and it picks a playbook, runs it to the end in verified steps, and calls whichever skills of the stack fit each step (today ui, stack, ui-test, formal, readme, ship; more are added over time). Use at the start of any new app, feature wave, bug fix, polish pass, audit or release, or when the user says "sparse mode", "use sparse-skills", or "the way we built Dossier".
+description: Entry point of sparse-skills, the SparseCore stack for building software with agents. Tell it the goal ("build an app that…", "add…", "fix…", "polish…", "audit…", "ship…") and it picks a playbook, runs it to the end in verified steps, and calls whichever skills of the stack fit each step (today ui, stack, ui-test, formal, readme, ship; more are added over time). Use at the start of any new app, feature wave, bug fix, polish pass, audit or release, or when the user says "sparse mode", "use sparse-skills", or "the way we built Dossier".
 ---
 
 # sparse mode

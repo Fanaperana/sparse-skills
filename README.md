@@ -1,9 +1,9 @@
 # sparse-skills
 
-My own stack for building software with [Claude Code](https://claude.com/claude-code): skills, playbooks
-and, over time, agents, hooks and commands. Together they encode how I work, from the first idea through
-design, engineering, testing and proof to shipping. It is in the spirit of Lauren Tan's pstack, but this
-stack is mine.
+The SparseCore stack for building software with [Claude Code](https://claude.com/claude-code): skills,
+playbooks and, over time, agents, hooks and commands. Together they encode how SparseCore works, from
+the first idea through design, engineering, testing and proof to shipping. It is in the spirit of Lauren
+Tan's pstack, but this stack is SparseCore's own.
 
 It is never finished. Each project adds what it taught: a new skill, a sharper playbook, a rule that
 stops a mistake from happening twice.

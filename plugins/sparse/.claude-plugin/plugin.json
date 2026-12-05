@@ -1,7 +1,7 @@
 {
   "name": "sparse",
   "version": "0.2.0",
-  "description": "sparse-skills: a personal Claude Code stack of skills, playbooks and tools for building software with agents. Start with /sparse:mode.",
+  "description": "sparse-skills: the SparseCore stack for Claude Code of skills, playbooks and tools for building software with agents. Start with /sparse:mode.",
   "author": {
     "name": "Fanaperana"
   },
