@@ -39,6 +39,7 @@ in the other skills when they fit.
 | Design | `/sparse:ui` | The SparseCore look: dense and Notion-like, with warm neutrals, strong status colours, Inter + Space Mono, Lucide, light and dark. Ships real tokens and components, an example screen and a checklist. |
 | Quality | `/sparse:ui-test` | Tests from the user's side in the real window (Tauri MCP server or Playwright), with a numbered plan where each check is recorded as pass, fixed, fail or not testable (n-t). |
 | Quality | `/sparse:formal` | A formal spec, Kani proofs, model checking of concurrency and crash safety, TLA+, and property tests. |
+| Engineering | `/sparse:rust-cuda-builds` | Fast llama.cpp CUDA builds for Rust: one CUDA arch, a pinned shared `llm-runtime` crate and a content-addressed prebuilt llama.cpp that every project links (83 s to 22 s, measured). What did not help: sccache with nvcc, a shared target dir. |
 | Docs | `/sparse:readme` | A README that stays true: real screenshots, tested commands, measured numbers. |
 | Shipping | `/sparse:ship` | The gate, a scan for secrets and personal data, commits by feature, the repo, pushes, tags. |
 

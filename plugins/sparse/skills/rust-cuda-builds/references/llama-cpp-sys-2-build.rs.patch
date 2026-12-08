@@ -1,0 +1,181 @@
+--- a/build.rs (crates.io llama-cpp-sys-2 0.1.161)
++++ b/build.rs (llm-runtime)
+@@ -469,6 +469,141 @@
+         .unwrap_or_default()
+ }
+ 
++// [llm-runtime patch] Prebuilt cache, see PREBUILT.md.
++const PREBUILT_STAMP: &str = ".llm-runtime-prebuilt";
++
++/// FNV-1a, 64 bit: stable across Rust versions, unlike `DefaultHasher`.
++struct Fnv(u64);
++
++impl Fnv {
++    fn write(&mut self, bytes: &[u8]) {
++        for b in bytes {
++            self.0 ^= u64::from(*b);
++            self.0 = self.0.wrapping_mul(0x100_0000_01b3);
++        }
++        // A separator, so ("ab", "c") and ("a", "bc") differ.
++        self.0 ^= 0xff;
++        self.0 = self.0.wrapping_mul(0x100_0000_01b3);
++    }
++}
++
++/// Env vars that change what CMake builds. Launchers and parallelism do not.
++fn affects_cmake_output(key: &str) -> bool {
++    (key.starts_with("CMAKE_") || key.starts_with("GGML_"))
++        && key != "CMAKE_BUILD_PARALLEL_LEVEL"
++        && !key.ends_with("_COMPILER_LAUNCHER")
++        && key != "CMAKE_VERBOSE"
++}
++
++/// The cache folder for this build, or `None` when LLAMA_PREBUILT_DIR is unset.
++/// Its name is a backend label plus a hash of the crate's files and every build input.
++fn prebuilt_slot(
++    manifest_dir: &Path,
++    target: &str,
++    profile: &str,
++    static_crt: bool,
++    shared: bool,
++) -> Option<PathBuf> {
++    println!("cargo:rerun-if-env-changed=LLAMA_PREBUILT_DIR");
++    let root = env::var_os("LLAMA_PREBUILT_DIR").filter(|v| !v.is_empty())?;
++
++    let mut h = Fnv(0xcbf2_9ce4_8422_2325);
++    h.write(env::var("CARGO_PKG_VERSION").unwrap_or_default().as_bytes());
++    h.write(target.as_bytes());
++    h.write(profile.as_bytes());
++    h.write(&[u8::from(static_crt), u8::from(shared)]);
++
++    let mut vars: Vec<(String, String)> = env::vars()
++        .filter(|(k, _)| {
++            k.starts_with("CARGO_FEATURE_")
++                || affects_cmake_output(k)
++                || matches!(
++                    k.as_str(),
++                    "CARGO_ENCODED_RUSTFLAGS" | "CARGO_CFG_TARGET_FEATURE" | "CUDA_PATH" | "VCToolsVersion"
++                )
++        })
++        .collect();
++    vars.sort();
++    for (k, v) in &vars {
++        if affects_cmake_output(k) {
++            println!("cargo:rerun-if-env-changed={k}");
++        }
++        h.write(k.as_bytes());
++        h.write(v.as_bytes());
++    }
++
++    // Every file of the crate (llama.cpp sources, wrappers, this script), in a fixed order.
++    let mut files: Vec<PathBuf> = walkdir::WalkDir::new(manifest_dir)
++        .into_iter()
++        .filter_entry(|e| !is_hidden(e) && e.file_name() != "target")
++        .filter_map(Result::ok)
++        .filter(|e| e.file_type().is_file())
++        .map(|e| e.into_path())
++        .collect();
++    files.sort();
++    for file in &files {
++        let rel = file.strip_prefix(manifest_dir).unwrap_or(file);
++        h.write(rel.to_string_lossy().replace('\\', "/").as_bytes());
++        // Line endings ignored: a git checkout may turn LF into CRLF.
++        let mut bytes = std::fs::read(file).unwrap_or_default();
++        bytes.retain(|b| *b != 0x0d);
++        h.write(&bytes);
++    }
++
++    let label = if env::var_os("CARGO_FEATURE_CUDA").is_some() {
++        let arch = env::var("CMAKE_CUDA_ARCHITECTURES").unwrap_or_else(|_| "default".into());
++        format!("cuda{}", arch.replace([';', ' ', ','], "_"))
++    } else if env::var_os("CARGO_FEATURE_VULKAN").is_some() {
++        "vulkan".into()
++    } else if env::var_os("CARGO_FEATURE_METAL").is_some() {
++        "metal".into()
++    } else {
++        "cpu".into()
++    };
++    Some(PathBuf::from(root).join(format!("{label}-{:016x}", h.0)))
++}
++
++fn is_library(path: &Path) -> bool {
++    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
++    [".lib", ".a", ".dll", ".so", ".dylib"].iter().any(|ext| name.ends_with(ext)) || name.contains(".so.")
++}
++
++fn copy_tree(from: &Path, to: &Path, only_libraries: bool) -> std::io::Result<()> {
++    if !from.is_dir() {
++        return Ok(());
++    }
++    for entry in walkdir::WalkDir::new(from) {
++        let entry = entry.map_err(std::io::Error::other)?;
++        if !entry.file_type().is_file() || (only_libraries && !is_library(entry.path())) {
++            continue;
++        }
++        let dst = to.join(entry.path().strip_prefix(from).unwrap());
++        std::fs::create_dir_all(dst.parent().unwrap())?;
++        std::fs::copy(entry.path(), dst)?;
++    }
++    Ok(())
++}
++
++/// Copies the installed CMake output (and the libraries left in build/) into the slot.
++/// A temporary folder is renamed at the end, so a slot is complete or absent.
++fn store_prebuilt(out_dir: &Path, slot: &Path) -> std::io::Result<()> {
++    let tmp = slot.with_extension(format!("tmp-{}", std::process::id()));
++    let _ = std::fs::remove_dir_all(&tmp);
++    for dir in ["lib", "lib64", "bin", "include"] {
++        copy_tree(&out_dir.join(dir), &tmp.join(dir), false)?;
++    }
++    copy_tree(&out_dir.join("build"), &tmp.join("build"), true)?;
++    std::fs::write(tmp.join(PREBUILT_STAMP), "complete\n")?;
++    if let Err(e) = std::fs::rename(&tmp, slot) {
++        let _ = std::fs::remove_dir_all(&tmp);
++        // Another build stored the same slot first: fine.
++        if !slot.join(PREBUILT_STAMP).is_file() {
++            return Err(e);
++        }
++    }
++    Ok(())
++}
++
+ fn main() {
+     println!("cargo:rerun-if-changed=build.rs");
+ 
+@@ -517,6 +652,8 @@
+         llama_src.join("src"),
+         llama_src.join("ggml/src"),
+         llama_src.join("common"),
++        // [steve patch] the patched folder
++        llama_src.join("tools/mtmd"),
+     ];
+     for entry in walkdir::WalkDir::new(&llama_src)
+         .into_iter()
+@@ -1244,7 +1381,26 @@
+         .very_verbose(std::env::var("CMAKE_VERBOSE").is_ok()) // Not verbose by default
+         .always_configure(false);
+ 
+-    let build_dir = config.build();
++    // [llm-runtime patch] Prebuilt cache (PREBUILT.md). With LLAMA_PREBUILT_DIR set, the CMake
++    // output is kept in a folder named after everything that changes it. A later build with the
++    // same inputs links that folder instead of compiling llama.cpp again, in any target dir.
++    let prebuilt_slot = prebuilt_slot(Path::new(&manifest_dir), &target_triple, &profile, static_crt, build_shared_libs);
++    let (out_dir, build_dir) = match &prebuilt_slot {
++        Some(slot) if slot.join(PREBUILT_STAMP).is_file() => {
++            println!("cargo:warning=llama.cpp: linking prebuilt {}", slot.display());
++            (slot.clone(), slot.clone())
++        }
++        _ => {
++            let build_dir = config.build();
++            if let Some(slot) = &prebuilt_slot {
++                match store_prebuilt(&out_dir, slot) {
++                    Ok(()) => println!("cargo:warning=llama.cpp: stored prebuilt {}", slot.display()),
++                    Err(e) => println!("cargo:warning=llama.cpp: prebuilt not stored: {e}"),
++                }
++            }
++            (out_dir, build_dir)
++        }
++    };
+ 
+     // The CMake build installs a ggml package config. Tell the dependent crates where it
+     // is, in the DEP_LLAMA_GGML_CMAKE_DIR variable. A dependent crate that also builds

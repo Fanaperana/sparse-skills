@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-07)
+
+- New skill `rust-cuda-builds`: one CUDA arch, the shared `llm-runtime` crate, and a prebuilt llama.cpp cache
+  (patch for `llama-cpp-sys-2` 0.1.161 in `references/`), with measured timings and the approaches that did not help.
+
 ## 0.2.0 (2026-12-05)
 
 - The repository is a whole personal stack, not a UI kit: README, manifests and `mode` are reframed around
