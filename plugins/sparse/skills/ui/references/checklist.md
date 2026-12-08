@@ -10,6 +10,7 @@ user). Then look at each one and check every line. Fix any failure, then take th
 - [ ] Every status shows a soft pill with an icon. No bare coloured text where a pill belongs.
 - [ ] Icons are Lucide only, sized 3/3.5/4 (8 for empty states), and aligned with the text.
 - [ ] Hairline borders only. No heavy shadows except on floating layers.
+- [ ] No native OS date pickers, select lists or checkboxes (use `DatePicker`, `Select`, `Checkbox`).
 - [ ] Dark mode is readable: text contrast is at least 4.5:1 and no tint glows.
 
 ## Layout

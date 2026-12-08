@@ -2,7 +2,8 @@ import { Calendar, CircleCheck, CalendarClock, CalendarX2, FileText, FolderKanba
 import { useRef, useState } from 'react';
 import { DataTable, PeekPanel, type Column } from './components/data-table';
 import { CommandPalette, NavItem, NavSection, PageFrame, Sidebar, Stat, WorkspaceHeader } from './components/shell';
-import { Button, Input, Pill, Prop, SectionLabel, TagPill } from './components/ui';
+import { DatePicker } from './components/calendar';
+import { Button, Checkbox, Input, Pill, Prop, SectionLabel, Select, TagPill } from './components/ui';
 import { day } from './lib/utils';
 
 interface Row { id: string; title: string; owner: string; status: 'valid' | 'expiring' | 'expired'; due: string; tags: string[] }
@@ -27,6 +28,10 @@ export function App() {
   const [peek, setPeek] = useState<string | undefined>('2');
   const search = useRef<HTMLInputElement>(null);
   const cur = ROWS.find((r) => r.id === peek);
+  // Edits in the side preview: a date (DatePicker), a choice (Select) and a flag (Checkbox).
+  const [due, setDue] = useState<Record<string, string | null>>({});
+  const [owner, setOwner] = useState<Record<string, string>>({});
+  const [remind, setRemind] = useState<Record<string, boolean>>({});
   return (
     <div className="flex h-full">
       <Sidebar
@@ -56,8 +61,20 @@ export function App() {
                 <Stat icon={CircleCheck} label="Checked" value="Yes" tone="text-green" />
               </div>
               <SectionLabel>Properties</SectionLabel>
-              <Prop icon={User} label="Owner">{cur.owner}</Prop>
-              <Prop icon={Calendar} label="Expires">{day(cur.due)}</Prop>
+              <Prop icon={User} label="Owner">
+                <Select aria-label="Owner" className="h-7 w-40" value={owner[cur.id] ?? cur.owner} onChange={(e) => setOwner({ ...owner, [cur.id]: e.target.value })}>
+                  <option value="Mara Quill">Mara Quill</option>
+                  <option value="Ivo Brandt">Ivo Brandt</option>
+                </Select>
+              </Prop>
+              <Prop icon={Calendar} label="Expires">
+                <DatePicker value={cur.id in due ? (due[cur.id] ?? null) : cur.due} onChange={(d) => setDue({ ...due, [cur.id]: d })}>
+                  <button className="h-7 rounded-md px-1.5 tabular-nums hover:bg-hover">{(cur.id in due ? due[cur.id] : cur.due) ? day((cur.id in due ? due[cur.id] : cur.due)!) : 'Empty'}</button>
+                </DatePicker>
+              </Prop>
+              <Prop icon={CalendarClock} label="Remind me">
+                <Checkbox aria-label="Remind me before it expires" checked={remind[cur.id] ?? false} onCheckedChange={(v) => setRemind({ ...remind, [cur.id]: v })} />
+              </Prop>
               <Prop icon={Hash} label="Tags">{cur.tags.map((t) => <TagPill key={t} tag={t} />)}</Prop>
             </div>
           </PeekPanel>}

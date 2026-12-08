@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-08)
+
+- `ui`: shadcn-style `Calendar` (react-day-picker v9), `DatePicker` and `DateField` in `references/code/calendar.tsx`;
+  `Select` is now Radix Select with the same props as a native select; new Radix `Checkbox` with a partial state;
+  `DataTable` uses it for row selection. A rule, a checklist line and style notes ban native date, select and
+  checkbox popups. The example screen edits a date, a choice and a flag in its side preview. Taken from Quire,
+  where they were tested in the running app.
+
 ## 0.3.0 (2026-12-07)
 
 - New skill `rust-cuda-builds`: one CUDA arch, the shared `llm-runtime` crate, and a prebuilt llama.cpp cache

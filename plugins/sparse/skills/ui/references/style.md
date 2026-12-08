@@ -73,6 +73,11 @@ Inter features `cv11` (single-storey a) and `ss01` (open digits) are on globally
   icons), `subtle`, `danger` (red text, red-soft hover). `size`: `sm` h-7 (default), `md` h-8, `icon` 28px,
   `icon-sm` 24px. Icons go inside as children, 16px (14px in icon-sm).
 - **Input / Select / Textarea**: h-8, 13px, card background, `border-input`, focus = ring border plus 2px ring/25.
+  `Select` opens a popover list (h-8 items, check icon in signal on the chosen one), never the OS list.
+- **Checkbox**: 16px, radius 4px, `border-input`; checked or partial = signal fill with a white check or minus.
+- **DatePicker**: a popover with the shadcn `Calendar` (32px days, Space Mono month title, today ringed in
+  signal, picked day filled signal, Monday first) and a footer with Today, Tomorrow and Clear. Dates show as
+  "14 Mar 2031" in the trigger.
 - **Pill**: h-5, 12px medium, `rounded` (4px), soft tint, optional 12px icon (`spin` for loaders).
 - **TagPill**: Pill with a faint `#`, hash colour, optional remove ×, click = filter by tag.
 - **Prop**: Notion property row: 14px icon + label (128px, muted), then value chips. min-h-8.

@@ -13,13 +13,13 @@ to say something (status, type, the one primary action). It must never look gene
 Reference screenshots (open them before building; your output should be hard to tell apart):
 `assets/ref.png` (table + side preview with properties), `assets/ref-page.png` (Notion-like page editor
 with a `[[` link combobox), `assets/ref-dark.png` (the same page, dark), `assets/ref-hover.png` (hover card),
-`assets/ref-ask.png` (AI chat). `assets/demo-light.png` and `assets/demo-dark.png` show what the files in
+`assets/ref-ask.png` (AI chat). `assets/demo-light.png` and `assets/demo-dark.png` (and `assets/demo-datepicker.png`, the DatePicker open) show what the files in
 `references/code/` give with no other styling: your first screen should look like them.
 
 ## Do this, in order
 
 1. **Copy the code, do not re-create it.** Copy every file in `references/code/` into the app
-   (`src/index.css`, `src/components/ui.tsx`, `src/components/data-table.tsx`,
+   (`src/index.css`, `src/components/ui.tsx`, `src/components/data-table.tsx`, `src/components/calendar.tsx`,
    `src/components/shell.tsx`, `src/components/error-boundary.tsx`, `src/lib/{utils,theme,toast}.tsx?`).
    Fix import paths only. These files are the source of truth for every class below.
    `references/example/App.tsx` + `index.html` is a complete, type-checked screen (sidebar, table,
@@ -29,7 +29,7 @@ with a `[[` link combobox), `assets/ref-dark.png` (the same page, dark), `assets
    `tailwind-merge`, `tw-animate-css`, `@fontsource-variable/inter`, `@fontsource/space-mono`.
 3. **Build the shell first**: 248 px sidebar + `PageFrame` (h-12 header) + Ctrl/⌘K palette + toasts
    + theme toggle. Show one real screen with real-looking data in light AND dark before widening.
-4. **Build screens from the primitives** (`Button`, `Input`, `Select`, `Pill`, `TagPill`, `Prop`,
+4. **Build screens from the primitives** (`Button`, `Input`, `Select`, `Checkbox`, `DatePicker`/`DateField`/`Calendar`, `Pill`, `TagPill`, `Prop`,
    `SectionLabel`, `Empty`, `Dialog`, `Field`, `Kbd`, `Switch`, `Tip`, `DataTable`, `PeekPanel`,
    `HoverPreview`, `Stat`). Never hand-roll a second button or input style.
 5. **Check against `references/checklist.md`** with a screenshot at 1280×800 in both themes
@@ -86,6 +86,11 @@ for the side panel). Fast, no bounce; `prefers-reduced-motion` turns it off.
 - The side preview leaves at least 440px for the list; columns marked `wide` hide while it is open.
 
 ## Do not
+
+- Use native OS popups for choices: no `<input type="date">`, no bare `<select>`, no `<input type="checkbox">`.
+  Use `DatePicker` (shadcn Calendar on react-day-picker), `Select` (Radix, same props as a native select:
+  `value`, `onChange(e)`, `<option>` children) and `Checkbox` (Radix, `checked` may be `'indeterminate'`).
+  They follow the theme, can be driven by UI tests, and look the same on every OS.
 
 - Use shadcn defaults (zinc greys, 10px radius, 14-16px body, big padding), gradients, glass, glow,
   emoji as icons, coloured backgrounds on whole sections, or more than one accent per element.

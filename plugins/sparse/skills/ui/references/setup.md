@@ -4,7 +4,7 @@
 pnpm create vite@latest my-app --template react-ts
 cd my-app
 pnpm add react@^19 react-dom@^19 radix-ui cmdk lucide-react class-variance-authority clsx tailwind-merge \
-  @fontsource-variable/inter @fontsource/space-mono
+  react-day-picker@^9 @fontsource-variable/inter @fontsource/space-mono
 pnpm add -D tailwindcss @tailwindcss/vite tw-animate-css @types/node
 ```
 
