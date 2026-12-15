@@ -2,6 +2,10 @@
 
 `code/index.css` holds the values. This file says what each one is for, so new screens use them the same way.
 
+The philosophy, tokens, typography and primitives apply to every app. The parts marked **Pattern** are
+optional: use them only when the app needs that structure (see "Patterns" in `SKILL.md`). The app keeps its
+own layout.
+
 ## Design philosophy
 
 1. **Density with calm.** A lot of information fits on one screen, with no noise. Small type, tight rows,
@@ -10,8 +14,8 @@
    group, AI, or the single primary action. When everything is coloured, nothing stands out.
 3. **Show it, do not tell it.** Previews, thumbnails, hover cards and status pills come before paragraphs.
    An empty state shows an icon and the next step.
-4. **Keyboard first, mouse friendly.** Ctrl/⌘K for everything, J/K to move, `/` to filter, Esc to close,
-   and hints shown as `Kbd` at the bottom of lists.
+4. **Keyboard first, mouse friendly.** Ctrl/⌘K for everything, Esc to close, and in lists J/K to move and `/`
+   to filter. Hints are shown as `Kbd` where the keys work.
 5. **Stable and exact.** Nothing jumps, wraps or overlaps. Numbers are tabular. Dates are unambiguous.
 6. **Local, quiet, trustworthy.** No marketing tone inside the app. Errors say what happened and what to do.
 
@@ -21,7 +25,7 @@
 | --- | --- | --- | --- |
 | `background` | oklch(0.992 0.003 85) | oklch(0.175 0.006 60) | page |
 | `card` / `popover` | white | 0.2 / 0.215 | cards, menus, dialogs, inputs |
-| `sidebar` | 0.974 0.005 85 | 0.195 | sidebar |
+| `sidebar` | 0.974 0.005 85 | 0.195 | side panels, tool panels, sidebars |
 | `muted` / `code` | 0.965 0.006 85 | 0.225 / 0.215 | wells, code, previews |
 | `accent` | 0.95 | 0.25 | pressed `subtle` buttons |
 | `hover` | foreground at 5.5% | white at 6% | every hover and active nav row |
@@ -56,7 +60,7 @@ and `tagTone(name)` (a hash) for user-made tags.
 | Hero title (home, lock screen) | Space Mono | 22px bold | `font-heading text-[22px] font-bold` |
 | Stat value | Space Mono | 20px bold tabular | `font-heading text-[20px] font-bold tabular-nums leading-none` |
 | Panel / detail title | Space Mono | 15-16px bold | `font-heading text-[16px] font-bold` |
-| Page title / dialog title / workspace | Space Mono | 14px (13px in sidebar) bold | `font-heading text-[14px] font-bold` |
+| Page title / dialog title / panel title / workspace | Space Mono | 14px (13px in a narrow panel) bold | `font-heading text-[14px] font-bold` |
 | Body, rows, nav, buttons, inputs | Inter | 13px | `text-[13px]` |
 | Cards, descriptions | Inter | 12.5px | `text-[12.5px]` |
 | Table headers, pills, tooltips, field labels | Inter | 12px (medium for labels/pills) | `text-[12px]` |
@@ -87,17 +91,23 @@ Inter features `cv11` (single-storey a) and `ss01` (open digits) are on globally
 - **Field**: 12px label above, 11.5px faint hint below.
 - **Switch**: 32×18 track, signal when on.
 - **Tip**: 350ms delay, inverted (primary bg), 12px.
-- **DataTable / PeekPanel**: see SKILL.md patterns. Selected row = `bg-signal-soft`. Rows have `border-border/70`.
+- **DataTable / PeekPanel** (Pattern): see SKILL.md patterns. Selected row = `bg-signal-soft`. Rows have `border-border/70`.
 - **Toasts**: bottom-right, 420px, popover card, green check or red alert icon. Errors stay.
 - **Command palette**: 600px at top 14%, 44px input at 14px, 32px items, group headings 11.5px faint.
-- **Hover card**: 320px, a 144px preview strip on `muted`, then title, pills and a 64px/1fr fact grid.
-- **Sidebar**: 248px `bg-sidebar`, h-12 workspace header with a 24px signal square logo, Search row with Kbd,
+- **Hover card** (Pattern): 320px, a 144px preview strip on `muted`, then title, pills and a 64px/1fr fact grid.
+- **Sidebar** (Pattern, only for apps with several top-level views): 248px `bg-sidebar`, h-12 workspace header with a 24px signal square logo, Search row with Kbd,
   h-7 nav items (active = `bg-hover font-medium text-foreground`), collapsible sections with a hover chevron,
   counts at the right in faint tabular 11.5px, and a footer row with actions and the theme toggle.
-- **Status widget** (background work): small bordered card at the bottom of the sidebar, spinner or pulse
+- **Status widget** (background work): small bordered card in a corner of the app's own chrome (the
+  sidebar bottom if there is one), spinner or pulse
   icon in the hue of the phase, 12px two-line text.
 
-## Page anatomy
+## Example anatomy: a list app (Pattern)
+
+This is one app's layout, shown for the list-app patterns. It is not a template for other apps. A canvas,
+editor or single-window tool keeps its own layout and applies the tokens and primitives to it: floating
+toolbars and panels use `popover`/`card` with a hairline border and `shadow-lg`, tool panels use `sidebar`,
+and the main surface uses `background`.
 
 ```
 ┌ sidebar 248 ┬ header h-12: Title (Space Mono 14)          [filter] [ghost…] [Primary] ┐
@@ -110,11 +120,11 @@ Inter features `cv11` (single-storey a) and `ss01` (open digits) are on globally
 └─────────────┴──────────────────────────────────────────────┴──────────────────────────┘
 ```
 
-Home is a dashboard: hero title (22px), then a row of `Stat` tiles, then short lists (expiring, recent,
+In that list app, home is a dashboard: hero title (22px), then a row of `Stat` tiles, then short lists (expiring, recent,
 needs review) as tables or cards. Editors (pages, PDF) take the full width when needed, with their own back button.
 
 ## Dark mode
 
-`.dark` on `<html>`, chosen as System/Light/Dark in Settings and toggled in the sidebar footer, and saved in
-localStorage. Every screen is checked in both modes. Paper previews (PDF pages, images) keep a white page on a
+`.dark` on `<html>`, chosen as System/Light/Dark in Settings and toggled from the app's own chrome (sidebar
+footer, toolbar or menu, wherever settings live), and saved in localStorage. Every screen is checked in both modes. Paper previews (PDF pages, images) keep a white page on a
 `muted` backdrop in both modes.

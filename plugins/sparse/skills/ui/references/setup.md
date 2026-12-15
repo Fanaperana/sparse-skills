@@ -1,4 +1,7 @@
-# Setup (pnpm only)
+# Setup for a new React app (pnpm only)
+
+For an existing app or another framework, skip this file: port `code/index.css` and the specs in
+`style.md` into the app as it is (see step 2 and 3 in `SKILL.md`).
 
 ```bash
 pnpm create vite@latest my-app --template react-ts
@@ -92,7 +95,10 @@ To avoid a light flash in dark mode, also put this in `index.html` `<head>`:
 </script>
 ```
 
-## App.tsx skeleton
+## App.tsx skeleton (only for a list app that uses the sidebar pattern)
+
+A single-surface app (canvas, editor, tool window) renders its own surface in `<main>` instead, with no
+`Sidebar` or `PageFrame`. Keep the `ErrorBoundary` and the `CommandPalette` in every app.
 
 ```tsx
 const [palette, setPalette] = useState(false);
@@ -109,7 +115,7 @@ return (
 );
 ```
 
-A list screen:
+A list screen (DataTable and PeekPanel patterns):
 
 ```tsx
 <PageFrame title="Documents" actions={<><Input ref={search} placeholder="Filter…" className="w-56" /><Button variant="primary"><Plus /> Add</Button></>}

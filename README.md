@@ -36,7 +36,7 @@ in the other skills when they fit.
 | Area | Skill | What it does |
 | --- | --- | --- |
 | Engineering | `/sparse:stack` | The default app architecture: Tauri v2 + a Rust workspace core (one `change::apply` entry point with an audit log) + optional MCP + React/TypeScript, pnpm. Layout, conventions, `CLAUDE.md` template. |
-| Design | `/sparse:ui` | The SparseCore look: dense and Notion-like, with warm neutrals, strong status colours, Inter + Space Mono, Lucide, light and dark. Ships real tokens and components, an example screen and a checklist. |
+| Design | `/sparse:ui` | The SparseCore look and feel: dense and Notion-like, with warm neutrals, colour only for meaning, Inter + Space Mono, Lucide, light and dark. The app keeps its own layout; the sidebar, table and side preview are optional patterns. Ships real tokens, components, an example screen and a checklist. |
 | Quality | `/sparse:ui-test` | Tests from the user's side in the real window (Tauri MCP server or Playwright), with a numbered plan where each check is recorded as pass, fixed, fail or not testable (n-t). |
 | Quality | `/sparse:formal` | A formal spec, Kani proofs, model checking of concurrency and crash safety, TLA+, and property tests. |
 | Engineering | `/sparse:rust-cuda-builds` | Fast llama.cpp CUDA builds for Rust: one CUDA arch, a pinned shared `llm-runtime` crate and a content-addressed prebuilt llama.cpp that every project links (83 s to 22 s, measured). What did not help: sccache with nvcc, a shared target dir. |

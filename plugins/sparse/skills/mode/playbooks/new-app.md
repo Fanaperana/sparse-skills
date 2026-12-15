@@ -9,7 +9,9 @@
    rules, gate, how to run, how to test as the user), `.gitignore`, pnpm scripts.
 4. **Core first.** Domain types, storage, the single change entry point with audit, errors. Unit tests
    for each behaviour and a failure-path test for each risky one.
-5. **One screen.** Shell plus the main list or table in the `ui` style, with fake but realistic data.
+5. **One screen.** The main surface in the `ui` look, with fake but realistic data. Choose the layout
+   from what the product does (canvas, editor, list, single window); use the sidebar and table patterns
+   only when their "Use when" fits.
    Screenshot it in light and dark, then check it against `ui/references/checklist.md`.
 6. **Widen in slices.** One feature at a time: core → command → UI → user test → gate → commit.
 7. **AI (if any).** Local only (Ollama on loopback). Pick models by measurement with a fixture set and a
